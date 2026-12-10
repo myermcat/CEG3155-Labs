@@ -50,7 +50,7 @@ BTNC is the car sensor.
 | `blocks/counting/` | the rest is the lab 3 timers |
 | `blocks/display/bcdDecoder.vhd` | splits a byte into two hexadecimal digits |
 | `blocks/provided/` | the clock divider and the seven segment driver from the handouts |
-| `test-benches/` | four of them |
+| `test-benches/` | ten of them |
 | `simulate.sh` | runs them and writes a vcd for each |
 
 ## Running the simulations
@@ -59,15 +59,21 @@ BTNC is the car sensor.
 ./simulate.sh
 ```
 
-It needs `nvc`. The waveforms go to `build/` and open in surfer or gtkwave. One at a time with
-`./simulate.sh baud`, `message`, `uart` or `chain`.
+It needs `nvc`. The waveforms go to `build/` and open in surfer or gtkwave. One at a time by
+name, as in `./simulate.sh receiver`.
 
-| Bench | What it shows |
-|---|---|
-| `baudGenerator_tb` | the sample tick, one clock wide, every 3.26 us |
-| `messageSender_tb` | twelve writes over two phase changes, `My Sr` then `Mr Sg` |
-| `uart_tb` | txd wired back to rxd, M and y out and M and y back, no fe and no oe |
-| `messageUart_tb` | one phase change and six frames on txd spelling `My Sr` and a return |
+| Name | Bench | What it shows |
+|---|---|---|
+| `baud` | `baudGenerator_tb` | the sample tick, one clock wide, every 3.26 us |
+| `bitcounter` | `bitCounter_tb` | c3 while the count reads 3 and c7 while it reads 7 |
+| `charcounter` | `charCounter_tb` | c5 while the count reads 5, and the clear back to zero |
+| `lookup` | `charLookup_tb` | all 48 combinations, the four messages and the four reversed |
+| `senderfsm` | `senderFsm_tb` | idle, wait, write and back, six write pulses then idle |
+| `message` | `messageSender_tb` | twelve writes over two phase changes, `My Sr` then `Mr Sg` |
+| `transmitter` | `transmitter_tb` | M on txd, then y written while M is still on the line |
+| `receiver` | `receiver_tb` | a 2 us dip thrown away, then M and y into rdr, fe and oe low |
+| `uart` | `uart_tb` | txd wired back to rxd, M and y out and M and y back |
+| `chain` | `messageUart_tb` | one phase change and six frames spelling `My Sr` and a return |
 
 The chain bench is the one to show. Every frame on the line starts low and ends high and the
 eight bits between them read least significant first, which is what a terminal expects.
