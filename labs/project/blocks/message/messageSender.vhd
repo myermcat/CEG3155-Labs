@@ -11,6 +11,7 @@ ENTITY messageSender IS
     i_resetBar : IN  STD_LOGIC;
     i_state    : IN  STD_LOGIC_VECTOR(1 downto 0);  -- from the traffic light
     i_tdre     : IN  STD_LOGIC;                     -- from the uart status
+    i_invert   : IN  STD_LOGIC;                     -- side street first
     o_char     : OUT STD_LOGIC_VECTOR(7 downto 0);
     o_write    : OUT STD_LOGIC);
 END messageSender;
@@ -45,6 +46,7 @@ ARCHITECTURE structural OF messageSender IS
     PORT(
       i_index : IN  STD_LOGIC_VECTOR(2 downto 0);
       i_state : IN  STD_LOGIC_VECTOR(1 downto 0);
+      i_invert: IN  STD_LOGIC;
       o_char  : OUT STD_LOGIC_VECTOR(7 downto 0));
   END COMPONENT;
 
@@ -81,9 +83,10 @@ BEGIN
   );
 
   look: charLookup PORT MAP(
-    i_index => index,
-    i_state => i_state,
-    o_char  => o_char
+    i_index  => index,
+    i_state  => i_state,
+    i_invert => i_invert,
+    o_char   => o_char
   );
 
   --output
