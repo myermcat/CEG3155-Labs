@@ -1,5 +1,6 @@
 -- counts a whole frame's worth of bits and watches the two comparisons come up.
--- c8 should pulse when the count is at eight and c10 when it is at ten.
+-- c8 should pulse while the count reads seven and c10 while it reads nine,
+-- since the machine reads them on the edge the counter steps on.
 
 LIBRARY ieee;
 USE ieee.std_logic_1164.ALL;
