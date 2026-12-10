@@ -28,7 +28,7 @@ ARCHITECTURE structural OF messageSender IS
   COMPONENT senderFsm IS
     PORT(
       i_clock, i_resetBar, i_changed, i_tdre, i_c5 : IN STD_LOGIC;
-      o_clear, o_write : OUT STD_LOGIC);
+      o_clearCount, o_write : OUT STD_LOGIC);
   END COMPONENT;
 
   COMPONENT charCounter IS
@@ -48,7 +48,7 @@ ARCHITECTURE structural OF messageSender IS
       o_char  : OUT STD_LOGIC_VECTOR(7 downto 0));
   END COMPONENT;
 
-  SIGNAL changed, clear, write, c5 : STD_LOGIC;
+  SIGNAL changed, clearCount, write, c5 : STD_LOGIC;
   SIGNAL index : STD_LOGIC_VECTOR(2 downto 0);
 
 BEGIN
@@ -61,20 +61,20 @@ BEGIN
   );
 
   ctrl: senderFsm PORT MAP(
-    i_clock    => i_clock,
-    i_resetBar => i_resetBar,
-    i_changed  => changed,
-    i_tdre     => i_tdre,
-    i_c5       => c5,
-    o_clear    => clear,
-    o_write    => write
+    i_clock      => i_clock,
+    i_resetBar   => i_resetBar,
+    i_changed    => changed,
+    i_tdre       => i_tdre,
+    i_c5         => c5,
+    o_clearCount => clearCount,
+    o_write      => write
   );
 
   -- the same pulse writes the byte and moves the counter on
   cnt: charCounter PORT MAP(
     i_clock    => i_clock,
     i_resetBar => i_resetBar,
-    i_clear    => clear,
+    i_clear    => clearCount,
     i_step     => write,
     o_index    => index,
     o_c5       => c5

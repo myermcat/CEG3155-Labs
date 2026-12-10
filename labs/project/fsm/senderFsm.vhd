@@ -7,13 +7,13 @@ USE ieee.std_logic_1164.ALL;
 
 ENTITY senderFsm IS
   PORT( -- ports
-    i_clock    : IN  STD_LOGIC;
-    i_resetBar : IN  STD_LOGIC;
-    i_changed  : IN  STD_LOGIC;   -- the phase number moved
-    i_tdre     : IN  STD_LOGIC;   -- the uart will take a byte
-    i_c5       : IN  STD_LOGIC;   -- that was the sixth character
-    o_clear    : OUT STD_LOGIC;
-    o_write    : OUT STD_LOGIC);
+    i_clock      : IN  STD_LOGIC;
+    i_resetBar   : IN  STD_LOGIC;
+    i_changed    : IN  STD_LOGIC;   -- the phase number moved
+    i_tdre       : IN  STD_LOGIC;   -- the uart will take a byte
+    i_c5         : IN  STD_LOGIC;   -- that was the sixth character
+    o_clearCount : OUT STD_LOGIC;
+    o_write      : OUT STD_LOGIC);
 END senderFsm;
 
 ARCHITECTURE rtl OF senderFsm IS
@@ -50,8 +50,8 @@ BEGIN
       o_qBar     => open);
 
   -- moore outputs, straight off the flip flops
-  o_clear <= y2 nor y1;
+  o_clearCount <= y2 nor y1;
 
-  o_write <= y2 and not(y1);
+  o_write      <= y2 and not(y1);
 
 END rtl;
