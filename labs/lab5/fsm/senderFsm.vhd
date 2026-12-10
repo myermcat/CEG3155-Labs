@@ -29,7 +29,8 @@ ARCHITECTURE rtl OF senderFsm IS
 BEGIN
 
   Y2n <= y1 and i_tdre;
-  Y1n <= (not(y2) and not(y1) and i_changed) or (y1 and not(i_tdre)) or (y2 and not(i_c5));
+  Y1n <= (not(y2) and not(y1) and i_changed) or (not(y2) and y1 and not(i_tdre))
+      or (y2 and not(y1) and not(i_c5));
 
   y2_dff: dff
     port map(
@@ -52,6 +53,6 @@ BEGIN
   -- moore outputs, straight off the flip flops
   o_clearCount <= y2 nor y1;
 
-  o_write      <= y2 and not(y1);
+  o_write      <= y2;
 
 END rtl;
