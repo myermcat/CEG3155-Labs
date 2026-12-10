@@ -1,7 +1,8 @@
 # Final project, traffic light controller with a serial port
 
-The lab 3 traffic light runs as before. Every time its state machine moves to a new phase, the
-board sends six characters out of the serial port naming the colour on each street.
+**The lab 3 traffic light runs as before.** Every time its state machine moves to a new phase,
+the board sends six characters out of the serial port naming the colour on each street. A
+character typed back at the terminal flips the two streets round.
 
 | Phase | Message |
 |---|---|
@@ -12,24 +13,45 @@ board sends six characters out of the serial port naming the colour on each stre
 
 Each one ends in a carriage return, so a terminal shows them one to a line.
 
+## On the board
+
+`trafficLightUart.vhd` is the top entity and `trafficLightUart.xdc` is the pin file. The one
+micro usb cable carries the programming and the serial link together, because the Nexys A7 has
+its own ft2232h bridge and needs no level shifter.
+
+Open a terminal on the board's serial port at **38400 baud, 8N1, no flow control**. The switches
+set the two programmable periods, SW0 to SW3 the main green and SW4 to SW7 the side yellow, and
+BTNC is the car sensor.
+
 ## The files
 
 | File | What it is |
 |---|---|
+| `trafficLightUart.vhd` | the top entity, ports are the board pins of table 4 |
+| `trafficLightUart.xdc` | pin and timing constraints |
 | `trafficLightController.vhd` | the lab 3 traffic light, with the phase number brought out |
 | `fsm/fsmControl.vhd` | the traffic light state machine, four phases |
 | `fsm/senderFsm.vhd` | the message sender controller, three states |
+| `fsm/transmitterFsm.vhd` | the transmitter controller, four states, one bit time each |
+| `fsm/receiverFsm.vhd` | the receiver controller, four states |
 | `fsm/dff.vhd` | one bit register, asynchronous reset, synchronous enable |
+| `blocks/uart/uart.vhd` | one baud generator, the transmitter and the receiver |
+| `blocks/uart/baudGenerator.vhd` | divides 100 mhz by 326, eight samples a bit at 38400 |
+| `blocks/uart/transmitter.vhd` | tdr, the shift register, and the tdre flag |
+| `blocks/uart/receiver.vhd` | rsr, rdr, and the rdrf, fe and oe flags |
+| `blocks/uart/byteRegister.vhd` | eight bits with an enable, used for tdr and rdr |
+| `blocks/uart/txShiftRegister.vhd` | parallel load then shift right, least significant bit first |
 | `blocks/message/messageSender.vhd` | wires the four message blocks together |
 | `blocks/message/charCounter.vhd` | three bit counter, which character is next |
 | `blocks/message/charLookup.vhd` | the index and the phase into eight bits of ascii |
 | `blocks/change-detect/changeDetect.vhd` | one clock pulse when the phase number moves |
-| `blocks/uart/baudGenerator.vhd` | divides 100 mhz by 326, eight samples a bit at 38400 |
-| `blocks/counting/` | the lab 3 timers, the lab 4 shift register and counter |
+| `blocks/counting/bitCounter.vhd` | three bit counter, used three times in the uart |
+| `blocks/counting/shiftRegister.vhd` | eight bit shift register, serial in, used as rsr |
+| `blocks/counting/` | the rest is the lab 3 timers |
 | `blocks/display/bcdDecoder.vhd` | splits a byte into two hexadecimal digits |
 | `blocks/provided/` | the clock divider and the seven segment driver from the handouts |
-| `test-benches/` | one per block |
-| `simulate.sh` | runs the test benches and writes a vcd for each |
+| `test-benches/` | four of them |
+| `simulate.sh` | runs them and writes a vcd for each |
 
 ## Running the simulations
 
@@ -37,23 +59,15 @@ Each one ends in a carriage return, so a terminal shows them one to a line.
 ./simulate.sh
 ```
 
-It needs `nvc`. Both waveforms go to `build/` and open in surfer or gtkwave. Either bench runs
-on its own with `./simulate.sh baud` or `./simulate.sh message`.
+It needs `nvc`. The waveforms go to `build/` and open in surfer or gtkwave. One at a time with
+`./simulate.sh baud`, `message`, `uart` or `chain`.
 
-**The message sender bench moves the phase twice.** The write pulses carry `My Sr`, a carriage
-return, `Mr Sg`, a carriage return, which is twelve writes.
-
-**The baud bench watches `o_s8`.** The pulse is one clock wide and comes back every 3.26 us,
-which is 326 clocks of the 100 mhz oscillator.
-
-## Still to write
-
-| Block | What it does |
+| Bench | What it shows |
 |---|---|
-| transmitter | takes a byte, adds a start bit and a stop bit, shifts it out on TxD |
-| receiver | samples RxD eight times a bit and rebuilds the byte |
-| registers | TDR, RDR and the status bits TDRE, RDRF, OE, FE |
-| top entity | the traffic light, the sender and the uart on the board pins |
-| constraints | the xdc, pins and timing |
+| `baudGenerator_tb` | the sample tick, one clock wide, every 3.26 us |
+| `messageSender_tb` | twelve writes over two phase changes, `My Sr` then `Mr Sg` |
+| `uart_tb` | txd wired back to rxd, M and y out and M and y back, no fe and no oe |
+| `messageUart_tb` | one phase change and six frames on txd spelling `My Sr` and a return |
 
-The two benches above are what runs today. The board needs the rest first.
+The chain bench is the one to show. Every frame on the line starts low and ends high and the
+eight bits between them read least significant first, which is what a terminal expects.

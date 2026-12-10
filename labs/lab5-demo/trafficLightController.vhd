@@ -131,10 +131,10 @@ BEGIN
   divider: clk_div
   port map(
     clock_25Mhz => CLOCK,
-    clock_1MHz => slow,          -- for the board, take clock_1Hz instead
+    clock_1MHz => open,
     clock_100KHz => open, clock_10KHz => open,
     clock_1KHz => open, clock_100Hz => open, clock_10Hz => open,
-    clock_1Hz => open
+    clock_1Hz => slow            -- the phases have to be slower than a message
   );
 
   -- the divider gives square waves, so a flip flop on the fast clock catches

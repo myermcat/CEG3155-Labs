@@ -17,6 +17,7 @@ ARCHITECTURE sim OF messageSender_tb IS
       i_resetBar : IN  STD_LOGIC;
       i_state    : IN  STD_LOGIC_VECTOR(1 downto 0);
       i_tdre     : IN  STD_LOGIC;
+      i_invert   : IN  STD_LOGIC;
       o_char     : OUT STD_LOGIC_VECTOR(7 downto 0);
       o_write    : OUT STD_LOGIC);
   END COMPONENT;
@@ -35,6 +36,7 @@ BEGIN
     i_resetBar => resetBar,
     i_state    => state,
     i_tdre     => tdre,
+    i_invert   => '0',
     o_char     => char,
     o_write    => write
   );
