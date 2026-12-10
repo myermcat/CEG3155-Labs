@@ -73,7 +73,7 @@ BEGIN
   colourChar(1) <= b OR NOT s0;
   colourChar(0) <= bBar;
 
-  -- four ways, not six. the top bit is zero in all seven characters.
+  -- the top bit is zero in all seven characters.
   o_char(7) <= '0';
   o_char(6) <= (isLetter AND letterChar(6)) OR (isColour AND colourChar(6))
             OR (n2 AND chSP(6)) OR (n5 AND chCR(6));
